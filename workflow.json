@@ -1,0 +1,291 @@
+{
+  "name": "Telegram requests to Airtable",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "Message Text",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "Timestamp",
+              "value": "={{ $now }}",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "Sender",
+              "value": "={{ $json.message.from.username || $json.message.from.first_name || String($json.message.from.id) }}",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "Chat",
+              "value": "={{ $json.message.chat.title || String($json.message.chat.id) }}",
+              "type": "string"
+            },
+            {
+              "id": "a5",
+              "name": "Status",
+              "value": "New",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5ec6daf9-2702-4024-937a-9e49ae6caedc",
+      "name": "Normalize request fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appIhLZDy8C0EIYlT",
+          "mode": "list",
+          "cachedResultName": "Client requests log"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblm3a3bo9ZUuw2ji",
+          "mode": "list",
+          "cachedResultName": "Table 1"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Message Text",
+              "displayName": "Message Text",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Sender",
+              "displayName": "Sender",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Chat",
+              "displayName": "Chat",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "New",
+                  "value": "New"
+                },
+                {
+                  "name": "In Progress",
+                  "value": "In Progress"
+                },
+                {
+                  "name": "Done",
+                  "value": "Done"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Source ID",
+              "displayName": "Source ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": true,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "a1f77395-6a30-4c35-a560-414b35e11560",
+      "name": "Create Airtable record",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        752,
+        0
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "Gb94C3RzUZoI5nvY",
+          "name": "Airtable Personal Access Token account 12"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "f94fa80a-5238-4558-ad21-23e6c4f15f2e",
+      "name": "Receive Telegram request",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "b2d3b1c7-cfd2-4547-a896-724db3bbf54d",
+      "credentials": {
+        "telegramApi": {
+          "id": "jgeyWOMyqwH5HQoe",
+          "name": "Telegram account 18"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "45b451ca-0dff-4be7-8342-16bab9041e68",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "37759d96-9095-484c-975f-d10f8c6c1f4a",
+      "name": "Has a message text?"
+    },
+    {
+      "parameters": {
+        "content": "Source: telegram\nDestination: Airtable\nSender/Owner:Gretel\n"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -304,
+        16
+      ],
+      "typeVersion": 1,
+      "id": "8e5af9f5-0fe4-48bd-9cdc-cec808135ec6",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Normalize request fields": {
+      "main": [
+        [
+          {
+            "node": "Create Airtable record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receive Telegram request": {
+      "main": [
+        [
+          {
+            "node": "Has a message text?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has a message text?": {
+      "main": [
+        [
+          {
+            "node": "Normalize request fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5aa76cb8-2b68-46f1-85b7-0a002a529d0f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "00cafa1eb8a383ac595b6bbf54c5f8acd05d9d1462911bd4a0edac031509b829"
+  },
+  "id": "fXLqKM1KNSsKvTQP",
+  "tags": []
+}
